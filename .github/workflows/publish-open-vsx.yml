@@ -1,0 +1,59 @@
+name: Publish to Open VSX
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: GitHub release tag containing viewer.vsix
+        required: true
+        default: v1.0.0
+        type: string
+      sha256:
+        description: SHA-256 of the reviewed VSIX
+        required: true
+        type: string
+      publish:
+        description: Upload to Open VSX after verification
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: open-vsx
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: open-vsx
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Download and verify the reviewed package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          EXPECTED_SHA256: ${{ inputs.sha256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$EXPECTED_SHA256" =~ ^[a-fA-F0-9]{64}$ ]]
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern viewer.vsix --dir "$RUNNER_TEMP"
+          printf '%s  %s\n' "${EXPECTED_SHA256,,}" "$RUNNER_TEMP/viewer.vsix" | sha256sum --check
+          unzip -p "$RUNNER_TEMP/viewer.vsix" extension/package.json | jq -e \
+            --arg version "${RELEASE_TAG#v}" \
+            '.publisher == "nullm0nk" and .name == "xlsx-csv-viewer" and .version == $version'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: inputs.publish
+        with:
+          node-version: 26
+          package-manager-cache: false
+      - name: Publish the verified VSIX using OIDC
+        if: inputs.publish
+        run: npx --yes ovsx@1.5.0 publish "$RUNNER_TEMP/viewer.vsix" --trusted-publishing
