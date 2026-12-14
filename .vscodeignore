@@ -1,0 +1,14 @@
+**
+!package.json
+!LICENSE
+!README.md
+!THIRD_PARTY_NOTICES.txt
+!dist/extension.js
+!dist/worker.js
+!dist/view.js
+!dist/view.css
+!media/icon.png
+!CHANGELOG.md
+!PRIVACY.md
+!SECURITY.md
+!dist/native/clipboard.node

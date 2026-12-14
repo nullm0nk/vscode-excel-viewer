@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "module": "Node16", "strict": true,
+    "types": ["node", "vscode"], "lib": ["ES2022","DOM","DOM.Iterable"],
+    "noUnusedLocals": true, "noUnusedParameters": true, "noEmit": true
+  },
+  "include": ["src"]
+}

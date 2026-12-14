@@ -1,0 +1,136 @@
+{
+  "name": "xlsx-csv-viewer",
+  "displayName": "XLSX & CSV Viewer",
+  "description": "View Excel workbooks (.xlsx), CSV and TSV offline. Find rows, inspect stored values and copy selections as TSV or JSON. Free and read-only.",
+  "publisher": "nullm0nk",
+  "version": "1.0.0",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.143.0"
+  },
+  "categories": [
+    "Visualization"
+  ],
+  "main": "./dist/extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "xlsxCsv.workbook",
+        "displayName": "XLSX Viewer",
+        "selector": [
+          {
+            "filenamePattern": "*.xlsx"
+          }
+        ],
+        "priority": "default"
+      },
+      {
+        "viewType": "xlsxCsv.table",
+        "displayName": "Table Preview",
+        "selector": [
+          {
+            "filenamePattern": "*.csv"
+          },
+          {
+            "filenamePattern": "*.tsv"
+          }
+        ],
+        "priority": "option"
+      }
+    ],
+    "commands": [
+      {
+        "command": "xlsxCsv.preview",
+        "title": "Open Table Preview",
+        "category": "XLSX & CSV Viewer"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "xlsxCsv.preview",
+          "when": "resourceExtname =~ /^\\.(csv|tsv)$/i && resourceScheme == file",
+          "group": "navigation@4"
+        }
+      ],
+      "editor/title/context": [
+        {
+          "command": "xlsxCsv.preview",
+          "when": "resourceExtname =~ /^\\.(csv|tsv)$/i && resourceScheme == file",
+          "group": "navigation@4"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "xlsxCsv.preview",
+          "when": "resourceExtname =~ /^\\.(csv|tsv)$/i"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "biome lint src tests build.mjs",
+    "build": "node build.mjs",
+    "test": "npm run build && esbuild src/model.ts --bundle --platform=node --packages=external --outfile=dist/test-model.cjs && esbuild src/workflows.ts --bundle --platform=node --packages=external --outfile=dist/test-workflows.cjs && esbuild src/protocol.ts --bundle --platform=node --outfile=dist/test-protocol.cjs && node --test tests/model.test.mjs tests/workflows.test.mjs",
+    "integration": "npm run build && node tests/integration.mjs",
+    "vscode:prepublish": "npm run build",
+    "package:native": "bash native/build.sh && npm run package",
+    "package": "vsce package --no-dependencies --out viewer.vsix",
+    "demo": "npm run build && node tests/fixtures.mjs"
+  },
+  "dependencies": {
+    "csv-parse": "7.0.3",
+    "sax": "1.6.1",
+    "yauzl": "3.4.0",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/vscode": "1.140.0",
+    "@types/yauzl": "3.4.0",
+    "@types/sax": "1.2.7",
+    "@biomejs/biome": "2.6.11",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2",
+    "@vscode/vsce": "4.1.1"
+  },
+  "overrides": {
+    "@vscode/vsce": {
+      "minimatch": "11.0.13"
+    }
+  },
+  "icon": "media/icon.png",
+  "keywords": [
+    "excel viewer",
+    "xlsx viewer",
+    "csv viewer",
+    "excel",
+    "xlsx",
+    "csv",
+    "tsv",
+    "spreadsheet viewer",
+    "workbook",
+    "table preview",
+    "csv preview",
+    "tsv viewer",
+    "read-only",
+    "offline"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nullm0nk/vscode-excel-viewer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/nullm0nk/vscode-excel-viewer/issues"
+  },
+  "homepage": "https://github.com/nullm0nk/vscode-excel-viewer#readme"
+}
